@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>Gönderi Takibi</title>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div id="app">
+      <!-- tracking -->
+      <main id="tracking" class="flex min-h-screen items-start justify-center px-4 py-6 sm:px-6 sm:py-8">
+        <p id="loading" class="mt-12 text-sm font-semibold text-slate-500" role="status">
+          Gönderi bilgileri yükleniyor...
+        </p>
+
+        <div id="content" class="flex w-full max-w-2xl flex-col items-center gap-3" hidden>
+          <!-- provider logo -->
+          <header class="flex flex-col items-center gap-1.5 text-center">
+            <div
+              class="flex size-16 items-center justify-center rounded-2xl bg-white shadow-md shadow-slate-200/60 ring-1 ring-slate-200"
+            >
+              <img
+                id="provider-logo"
+                src="assets/icons/alarm-clock.svg"
+                alt=""
+                class="size-10"
+                width="40"
+                height="40"
+              />
+            </div>
+            <span id="provider-code" class="text-xs font-semibold tracking-widest text-slate-500"></span>
+          </header>
+
+          <!-- status -->
+          <div class="flex flex-col items-center gap-1">
+            <p class="text-xs font-bold tracking-wider text-slate-600">GÖNDERİ DURUMU</p>
+            <span
+              id="status-badge"
+              class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset"
+            ></span>
+          </div>
+
+          <!-- notice -->
+          <section
+            class="w-full rounded-xl border border-slate-200 bg-white p-3 shadow-md shadow-slate-200/60 sm:p-4"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 ring-1 ring-amber-100 sm:size-12"
+              >
+                <img
+                  src="https://api.iconify.design/fluent-emoji-flat/alarm-clock.svg"
+                  alt="SS Yazılım"
+                  class="size-7 sm:size-8"
+                  width="32"
+                  height="32"
+                />
+              </div>
+
+              <p class="text-left text-sm leading-5 text-slate-600">
+                Bu gönderi
+                <strong class="font-bold text-slate-900">SS YAZILIM</strong>
+                altyapısı ile
+                <span class="font-semibold tracking-widest text-slate-800"> ............ </span>
+                tarafından gönderilmiştir.
+              </p>
+            </div>
+          </section>
+
+          <!-- recipient -->
+          <section
+            class="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md shadow-slate-200/50"
+          >
+            <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+              <div class="border-b border-slate-100 p-3 sm:border-r sm:p-4">
+                <dt class="text-xs font-semibold tracking-wide text-slate-500">Alıcı Adı</dt>
+                <dd id="recipient-name" class="mt-1 text-sm font-bold leading-5 text-slate-900"></dd>
+              </div>
+
+              <div class="border-b border-slate-100 p-3 sm:p-4 lg:border-r">
+                <dt class="text-xs font-semibold tracking-wide text-slate-500">Alıcı Adresi</dt>
+                <dd id="recipient-address" class="mt-1 text-sm font-bold leading-5 text-slate-900"></dd>
+              </div>
+
+              <div class="border-b border-slate-100 p-3 sm:border-r sm:p-4 lg:border-r-0">
+                <dt class="text-xs font-semibold tracking-wide text-slate-500">Taşıyıcı Firma</dt>
+                <dd id="carrier" class="mt-1 text-sm font-bold leading-5 text-slate-900"></dd>
+              </div>
+
+              <div class="border-b border-slate-100 p-3 sm:border-b-0 sm:p-4 lg:border-r">
+                <dt class="text-xs font-semibold tracking-wide text-slate-500">Alıcı Şubesi</dt>
+                <dd class="mt-1 text-sm font-bold leading-5 text-slate-900">-</dd>
+              </div>
+
+              <div class="p-3 sm:border-l sm:border-slate-100 sm:p-4 lg:col-span-2">
+                <dt class="text-xs font-semibold tracking-wide text-slate-500">Son Güncellenme Tarihi</dt>
+                <dd id="last-updated" class="mt-1 text-sm font-bold leading-5 text-slate-900"></dd>
+              </div>
+            </dl>
+          </section>
+
+          <!-- progress -->
+          <section class="w-full py-1" aria-label="Gönderi ilerleme durumu">
+            <div class="relative">
+              <div
+                class="absolute top-5 right-[10%] left-[10%] h-1 rounded-full bg-slate-200"
+                aria-hidden="true"
+              ></div>
+              <div
+                id="progress-bar"
+                class="absolute top-5 left-[10%] h-1 rounded-full bg-amber-500"
+                aria-hidden="true"
+              ></div>
+
+              <ol id="progress-steps" class="relative grid grid-cols-5">
+                <li class="flex min-w-0 flex-col items-center">
+                  <div class="flex size-10 items-center justify-center rounded-full bg-slate-200 ring-3 ring-slate-50">
+                    <img src="assets/icons/inventory-2-rounded.svg" alt="" class="size-5" width="20" height="20" />
+                  </div>
+                  <span class="mt-2 px-1 text-center text-[10px] leading-3 font-semibold text-slate-600 sm:text-xs">
+                    Hazırlanıyor
+                  </span>
+                </li>
+                <li class="flex min-w-0 flex-col items-center">
+                  <div class="flex size-10 items-center justify-center rounded-full bg-slate-200 ring-3 ring-slate-50">
+                    <img src="assets/icons/storefront-rounded.svg" alt="" class="size-5" width="20" height="20" />
+                  </div>
+                  <span class="mt-2 px-1 text-center text-[10px] leading-3 font-semibold text-slate-600 sm:text-xs">
+                    Şubeye Verildi
+                  </span>
+                </li>
+                <li class="flex min-w-0 flex-col items-center">
+                  <div class="flex size-10 items-center justify-center rounded-full bg-slate-200 ring-3 ring-slate-50">
+                    <img src="assets/icons/local-shipping-rounded.svg" alt="" class="size-5" width="20" height="20" />
+                  </div>
+                  <span class="mt-2 px-1 text-center text-[10px] leading-3 font-semibold text-slate-600 sm:text-xs">
+                    Yola Çıktı
+                  </span>
+                </li>
+                <li class="flex min-w-0 flex-col items-center">
+                  <div class="flex size-10 items-center justify-center rounded-full bg-slate-200 ring-3 ring-slate-50">
+                    <img
+                      src="assets/icons/delivery-truck-speed-rounded.svg"
+                      alt=""
+                      class="size-5"
+                      width="20"
+                      height="20"
+                    />
+                  </div>
+                  <span class="mt-2 px-1 text-center text-[10px] leading-3 font-semibold text-slate-600 sm:text-xs">
+                    Dağıtıma Çıktı
+                  </span>
+                </li>
+                <li class="flex min-w-0 flex-col items-center">
+                  <div class="flex size-10 items-center justify-center rounded-full bg-slate-200 ring-3 ring-slate-50">
+                    <img src="assets/icons/check-circle-rounded.svg" alt="" class="size-5" width="20" height="20" />
+                  </div>
+                  <span class="mt-2 px-1 text-center text-[10px] leading-3 font-semibold text-slate-600 sm:text-xs">
+                    Teslim Edildi
+                  </span>
+                </li>
+              </ol>
+            </div>
+          </section>
+
+          <!-- tracking table -->
+          <section
+            class="mt-8 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md shadow-slate-200/50"
+          >
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-160 border-collapse text-left text-sm">
+                <thead class="bg-slate-100 text-xs font-semibold text-slate-600">
+                  <tr>
+                    <th scope="col" class="px-4 py-2.5">Tarih</th>
+                    <th scope="col" class="px-4 py-2.5">Takip durumu</th>
+                    <th scope="col" class="px-4 py-2.5">Açıklama</th>
+                    <th scope="col" class="px-4 py-2.5">Lokasyon</th>
+                  </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                  <tr class="transition-colors hover:bg-slate-50">
+                    <td id="row-date" class="whitespace-nowrap px-4 py-3 font-medium text-slate-900"></td>
+                    <td id="row-status" class="whitespace-nowrap px-4 py-3 font-semibold text-slate-900"></td>
+                    <td id="row-description" class="px-4 py-3"></td>
+                    <td class="whitespace-nowrap px-4 py-3">-</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- error -->
+      <main id="error" class="flex min-h-screen items-center justify-center px-4 py-8" hidden>
+        <section
+          class="w-full max-w-md rounded-2xl border border-red-100 bg-white p-6 text-center shadow-md shadow-slate-200/60"
+          role="alert"
+        >
+          <p class="text-xs font-bold tracking-widest text-red-600">Hata</p>
+          <p class="mt-2 text-base font-semibold text-slate-800">Takip verisi alınırken bir sorun oluştu</p>
+          <p class="mt-1 text-sm text-slate-500">Gönderi bulunamadı</p>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
